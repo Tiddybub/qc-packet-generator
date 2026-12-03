@@ -82,9 +82,9 @@ def main():
                     'the standard since the closet test cut clean (user 2026-11-23). The badge stays 24 mm')
     ap.add_argument('--badge-depth-in', type=float, default=0.25)    # user 2026-11-23: "Cut the badges at like 0.25" (was 0.20, before that the label depth)
     ap.add_argument('--label-feed-pct', type=float, default=52.5, help='labels and badge letters: percent of the programmed label feed (52.5 = 210 ipm on a 400 ipm program, 331 on a 630 ipm one; was 75 until 2026-11-23)')
-    ap.add_argument('--label-feed-base-max', type=float, default=10160.0, help='labels and badge: the percentages are of the '
-                    'programmed feed but never of more than this (F10160 = 400 ipm, so letters stay at 210 ipm, the speed the user '
-                    'approved on the closet test, 2026-11-24; AFR-75bam was programmed at 630 ipm and would have cut them at 331)')
+    ap.add_argument('--label-feed-base-max', type=float, default=0.0, help='off by default (0). If set, the label percentages '
+                    'are taken of at most this feed. The closet test the user approved (DD1/DD2 V4, 2026-11-24) cut letters at '
+                    '331 ipm on a 630 ipm program, so do not cap unless the user asks')
     ap.add_argument('--badge-box-feed-pct', type=float, default=35.0, help='the badge box: percent of the programmed label feed (35 = 140 / 220 ipm; was 50 until 2026-11-23)')
     ap.add_argument('--label-slow-mm', type=float, default=0.5, help='each stroke: the last this-many mm of the plunge and the first of the lift run at 1/10 of the plunge feed; 0 = off')
     ap.add_argument('--tool-mm', type=float, default=6.0, help='bit diameter (mm)')

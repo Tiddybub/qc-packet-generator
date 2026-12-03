@@ -183,9 +183,9 @@ through thicker foam; and with no tabs the panel is loose when the extra laps ru
   then `opnames.py IN OUT --map "OLD=POCKET 1;OLD2=HOLES 2;OLD3=OUTER CUTS 3"` renames only those
   comment lines (check: every other line byte for byte the same) and run the usual steps on OUT.
   If a toolpath could be either kind, ask; never guess.
-- **Label speed on a fast program**: the 52.5 % label feed is taken of the programmed label feed
-  but never of more than F10160 (`--label-feed-base-max`), so letters stay at the 210 ipm the user
-  approved on the closet test. AFR-75bam was programmed at 630 ipm and would have cut them at 331.
+- **Label speed** stays 52.5 % of the programmed label feed: 210 ipm on a 400 ipm program, 331 ipm
+  on a 630 ipm one. The closet test the user approved (DD1/DD2 V4) cut its letters at 331 ipm
+  (F8400). `--label-feed-base-max` can cap it but is off; do not use it unless the user asks.
 - **Taking tabs out of a cut** (`scripts/droptabs.py`; user, 2026-12-03, on 75bam-148extRB: "just
   cut that square out, whole. Maybe with 2 tabs, 4 tabs"). `droptabs.py IN OUT --at X,Y[;X,Y]`
   takes out each tab whose flat passes within 10 mm of a point, in every lap (pass 2 and the dust
