@@ -177,6 +177,12 @@ through thicker foam; and with no tabs the panel is loose when the extra laps ru
   retract, and an operation comment left empty. Its check: every other line the same and in
   order, every kept cut line for line the same, no rapid below the clearance height. Run it on
   the shop file first, then the usual steps on what is left. Keep the opening the parts sat in.
+- **Where single cuts go in Drive** (user, 2026-12-03): one-off files (not kit sheets) go in
+  Production files > CLAUDE SINGLE CUTS (folder id 1CAgNa3jbrGMxTLnO64U2V4LWJtziF6yu), in the
+  material folder: `75bam - 3-4 in Bamboo`, `5bam - 1-2 in Bamboo`, `75in - 3-4 in Birch`,
+  `5in - 1-2 in Birch`. Upload the .MMG and its .png, trash the older version (Claude folders
+  only), and add the file to the top of `README - CLAUDE SINGLE CUTS` there (by TIMMY BREAUX,
+  date; cut on the router or not). Upload only when the user asks.
 - **Toolpaths with the programmer's own names** (`scripts/opnames.py`; AFR-75bam-21x15y,
   2026-12-03: `(AFJ-5BAM-15X21Y)`, `...Y2`, `...Y3` instead of POCKET / HOLES / OUTER CUTS, so
   analyze.py called everything "other" and convert.py changed nothing). Look at the feature map,
