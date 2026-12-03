@@ -169,13 +169,18 @@ def main():
         # dashed link box on the board
         p0, p1 = bpx((view[0], view[3])), bpx((view[2], view[1]))
         d.rectangle((bx + p0[0], by + p0[1], bx + p1[0], by + p1[1]), outline=ZERO, width=2)
+        placed = []                       # parts stacked one above the other: one size line each, not on top of each other
         for t in parts:
             x0, y0, x1, y1 = t['bbox']
             px0, py0 = cpx((x0 - r, y0 - r))
             px1, _ = cpx((x1 + r, y0 - r))
-            d.text((cx0 + (px0 + px1) / 2, by + close.height + 12),
-                   f'{inch(x1 - x0 + 2 * r):.2f} in wide x {inch(y1 - y0 + 2 * r):.2f} in long',
-                   font=font(16, True), fill=INK, anchor='mt')
+            txt = f'{inch(x1 - x0 + 2 * r):.2f} in wide x {inch(y1 - y0 + 2 * r):.2f} in long'
+            mid, half = cx0 + (px0 + px1) / 2, d.textlength(txt, font=font(16, True)) / 2
+            row = 0
+            while any(rw == row and not (mid + half < a or mid - half > b) for a, b, rw in placed):
+                row += 1
+            placed.append((mid - half, mid + half, row))
+            d.text((mid, by + close.height + 12 + 22 * row), txt, font=font(16, True), fill=INK, anchor='mt')
     # legend
     ly = H - 52
     lx = 24

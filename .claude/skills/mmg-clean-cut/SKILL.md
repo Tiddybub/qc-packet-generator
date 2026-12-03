@@ -31,7 +31,7 @@ repeat the skill then adds on purpose. The two never conflict: CAM repeats out, 
 | Labels | one bit-wide line, same spot and direction (user rule, 2026-11-19) | `--pocket-labels` for the old pocketed letters |
 | Label font | the shop's straight-line font (`blockfont.py`): straight lines and 45-degree corners only, no curves. Label letters 27.7 mm (1.09 in) tall = the 24 mm grid x 1.15, about 7.9 mm of wood between cuts (user, 2026-11-23, after the closet test: "Labels look good"). Words are read with `labelwords.py`, never guessed | `--label-text WORDS.json`; `--label-scale` (1.15); `--label-font hershey` for the curved V1-V3 font |
 | Sheet badge | the sheet name in the same font inside a box with clipped corners (no circle), centred where the old badge ring was (user, V4) | `--badge-text D1RB` |
-| Real stock thickness | 3/4 in sheets (`*-75in`): 0.71 in (18 mm). 1/2 in sheets (`*-5in`): 0.5 in (user confirmed). Foam: 0.5 in | `--stock-in` |
+| Real stock thickness | 3/4 in bamboo (`*75bam*`): 0.75 in, as programmed (user, 2026-12-03: "It should be 3/4 inch bamboo"; caliper it if unsure). 3/4 in sheets (`*-75in`): 0.71 in (18 mm). 1/2 in sheets (`*-5in`): 0.5 in (user confirmed). Foam: 0.5 in | `--stock-in` |
 | Label depth, one pass | 0.21 in (Z12.700 in 0.71 stock, Z7.366 in 0.5). It must be deeper than the bit's up-cut length, 0.2 in on the user's bit: shallower and the whole label is cut by the up-cutting tip, which fuzzes (user, 2026-11-23; 0.18 in from 2026-11-20, 0.165 in before) | `--label-depth-in` |
 | Badge depth, one pass | 0.25 in, letters and box (user, 2026-11-23: "Cut the badges at like 0.25"; 0.20 in from V10 to V16) | `--badge-depth-in` |
 | Label and badge letter feed | 52.5 % of the programmed label feed = 210 ipm on a 400 ipm program, 331 ipm on a 630 ipm one (user, 2026-11-23: "30% slower ... Badge too", on top of the 25 % of V11/V12) | `--label-feed-pct` |
@@ -177,6 +177,13 @@ through thicker foam; and with no tabs the panel is loose when the extra laps ru
   retract, and an operation comment left empty. Its check: every other line the same and in
   order, every kept cut line for line the same, no rapid below the clearance height. Run it on
   the shop file first, then the usual steps on what is left. Keep the opening the parts sat in.
+- **Taking tabs out of a cut** (`scripts/droptabs.py`; user, 2026-12-03, on 75bam-148extRB: "just
+  cut that square out, whole. Maybe with 2 tabs, 4 tabs"). `droptabs.py IN OUT --at X,Y[;X,Y]`
+  takes out each tab whose flat passes within 10 mm of a point, in every lap (pass 2 and the dust
+  lap): the lift, the flat and the drop go, so the bit cuts straight on along the same line. Its
+  check: only those lines gone, same feeds, same X/Y path, same depth. 75bam: the 14.5 x 14.9 in
+  opening went from 6 tabs to 4 (middle tab each side out). verify.py run past FireGuard/droptabs
+  will flag the tab spots as new cuts and the FireGuard holes as changed feeds: expected.
 - **Changing only a depth in a finished file** (`scripts/labeldepth.py`): moves every Z of the cuts
   that are `--from-in` deep to `--to-in`, keeping the slow last 0.5 mm, and proves that nothing else
   in the file changed. Used for V17: `labeldepth.py V16.MMG V17.MMG --stock-in 0.5 --from-in 0.20
