@@ -498,18 +498,22 @@ def _pct(feed, pct):
     return f'{float(feed) * pct / 100:.1f}'
 
 
-def emit(lines, f, strokes, top, z, plunge_feed=None, feed_pct=None, slow_mm=0.0, stroke_pct=None):
+def emit(lines, f, strokes, top, z, plunge_feed=None, feed_pct=None, slow_mm=0.0, stroke_pct=None, base_max=None):
     """G-code for the strokes, replacing feature f. The feed in effect after it stays as it was.
     feed_pct  : cut the strokes at this percent of the old label's cutting feed (75 = 25 % slower)
     stroke_pct: the same for single strokes, a list as long as strokes (None = feed_pct); the badge
                 box runs at 50
     slow_mm   : plunge at the plunge feed to slow_mm above the depth, feed the last slow_mm at 1/10
                 of the plunge feed, and lift the first slow_mm at that feed too (user, V9-V12:
-                "plunge first, then cut"; the bit was tearing the letters when it hit depth fast)"""
+                "plunge first, then cut"; the bit was tearing the letters when it hit depth fast)
+    base_max  : the percentages are taken of the old feed, but never of more than this (a 630 ipm
+                program gets the label speed of a 400 ipm one, the speed the user approved)"""
     pl = next((m for m in f['cut'] if m[1] == 1 and (m[2], m[3]) == (m[5], m[6]) and m[7] < m[4]), None)
     xy = next((m for m in f['cut'] if (abs(m[5] - m[2]) > 1e-6 or abs(m[6] - m[3]) > 1e-6) and min(m[4], m[7]) < top), None)
     pf = plunge_feed or (_feed_at(lines, pl[0]) if pl else None) or _feed_at(lines, f['end'])
     cf0 = _feed_at(lines, xy[0]) if xy else _feed_at(lines, f['end'])
+    if base_max and cf0 is not None and float(cf0) > base_max:
+        cf0 = f'{base_max:.1f}'
     end_f = _feed_at(lines, f['end'])
     safe = f['plunge'] if f['plunge'] >= top + 0.5 else top + 2.54
     ps = _pct(pf, 10) if slow_mm else None

@@ -82,6 +82,9 @@ def main():
                     'the standard since the closet test cut clean (user 2026-11-23). The badge stays 24 mm')
     ap.add_argument('--badge-depth-in', type=float, default=0.25)    # user 2026-11-23: "Cut the badges at like 0.25" (was 0.20, before that the label depth)
     ap.add_argument('--label-feed-pct', type=float, default=52.5, help='labels and badge letters: percent of the programmed label feed (52.5 = 210 ipm on a 400 ipm program, 331 on a 630 ipm one; was 75 until 2026-11-23)')
+    ap.add_argument('--label-feed-base-max', type=float, default=10160.0, help='labels and badge: the percentages are of the '
+                    'programmed feed but never of more than this (F10160 = 400 ipm, so letters stay at 210 ipm, the speed the user '
+                    'approved on the closet test, 2026-11-24; AFR-75bam was programmed at 630 ipm and would have cut them at 331)')
     ap.add_argument('--badge-box-feed-pct', type=float, default=35.0, help='the badge box: percent of the programmed label feed (35 = 140 / 220 ipm; was 50 until 2026-11-23)')
     ap.add_argument('--label-slow-mm', type=float, default=0.5, help='each stroke: the last this-many mm of the plunge and the first of the lift run at 1/10 of the plunge feed; 0 = off')
     ap.add_argument('--tool-mm', type=float, default=6.0, help='bit diameter (mm)')
@@ -229,7 +232,7 @@ def main():
                         if not lines[ln].startswith('('):
                             drop.add(ln)
                     inserts.setdefault(f['start'], []).extend(
-                        singleline.emit(lines, f, strokes, top, z_this, a.plunge_feed, a.label_feed_pct, a.label_slow_mm, spct))
+                        singleline.emit(lines, f, strokes, top, z_this, a.plunge_feed, a.label_feed_pct, a.label_slow_mm, spct, a.label_feed_base_max))
                     report['labels'].append(f['id'])
                     print(f'label {f["id"]:3d}: one bit-wide line at Z{z_this}; {note}')
                     continue
@@ -286,7 +289,7 @@ def main():
             st = blockfont.at(text, ax, ay, arot)
             ex = blockfont._ext(st); r = a.tool_mm / 2
             inserts[host['start']].extend(
-                singleline.emit(lines, host, st, top, z_label, a.plunge_feed, a.label_feed_pct, a.label_slow_mm))
+                singleline.emit(lines, host, st, top, z_label, a.plunge_feed, a.label_feed_pct, a.label_slow_mm, None, a.label_feed_base_max))
             report['added_words'].append({'feature': host['id'], 'text': text.upper(), 'rot': arot,
                                           'box': [round(ex[0] - r, 3), round(ex[1] - r, 3), round(ex[2] + r, 3), round(ex[3] + r, 3)]})
             print(f'label added: "{text.upper()}" centred at X{ax:g} Y{ay:g}, turned {arot:g} deg, cut with feature {host["id"]}'

@@ -177,6 +177,15 @@ through thicker foam; and with no tabs the panel is loose when the extra laps ru
   retract, and an operation comment left empty. Its check: every other line the same and in
   order, every kept cut line for line the same, no rapid below the clearance height. Run it on
   the shop file first, then the usual steps on what is left. Keep the opening the parts sat in.
+- **Toolpaths with the programmer's own names** (`scripts/opnames.py`; AFR-75bam-21x15y,
+  2026-12-03: `(AFJ-5BAM-15X21Y)`, `...Y2`, `...Y3` instead of POCKET / HOLES / OUTER CUTS, so
+  analyze.py called everything "other" and convert.py changed nothing). Look at the feature map,
+  then `opnames.py IN OUT --map "OLD=POCKET 1;OLD2=HOLES 2;OLD3=OUTER CUTS 3"` renames only those
+  comment lines (check: every other line byte for byte the same) and run the usual steps on OUT.
+  If a toolpath could be either kind, ask; never guess.
+- **Label speed on a fast program**: the 52.5 % label feed is taken of the programmed label feed
+  but never of more than F10160 (`--label-feed-base-max`), so letters stay at the 210 ipm the user
+  approved on the closet test. AFR-75bam was programmed at 630 ipm and would have cut them at 331.
 - **Taking tabs out of a cut** (`scripts/droptabs.py`; user, 2026-12-03, on 75bam-148extRB: "just
   cut that square out, whole. Maybe with 2 tabs, 4 tabs"). `droptabs.py IN OUT --at X,Y[;X,Y]`
   takes out each tab whose flat passes within 10 mm of a point, in every lap (pass 2 and the dust
