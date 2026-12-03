@@ -170,6 +170,13 @@ through thicker foam; and with no tabs the panel is loose when the extra laps ru
   - Reference: D1-D10 V2.0 (2026-11-23), 68 words: 50 full size; 6 partly bigger (D1 AKB, D7 CY,
     D10 DHB x2, ACE x4); 12 kept 24 mm (D3 DAE, D7 DCG, D8 PD x2, CL x2, PF x2; the D8 CL and PF
     and D7 DCG already ran into a hole, slot or pocket in every earlier version).
+- **Taking parts out of a program** (`scripts/dropcuts.py`; user, 2026-12-03, on 75bam-148extRB:
+  ticked the two panels on the feature map and crossed out the 15 small parts nested in the panel's
+  opening). `dropcuts.py IN OUT --inside X0,Y0,X1,Y1 --keep <the opening's ids>` (or `--ids`)
+  takes out every cut wholly inside the box, with the rapid that brought the bit to it, its
+  retract, and an operation comment left empty. Its check: every other line the same and in
+  order, every kept cut line for line the same, no rapid below the clearance height. Run it on
+  the shop file first, then the usual steps on what is left. Keep the opening the parts sat in.
 - **Changing only a depth in a finished file** (`scripts/labeldepth.py`): moves every Z of the cuts
   that are `--from-in` deep to `--to-in`, keeping the slow last 0.5 mm, and proves that nothing else
   in the file changed. Used for V17: `labeldepth.py V16.MMG V17.MMG --stock-in 0.5 --from-in 0.20
@@ -286,6 +293,10 @@ through thicker foam; and with no tabs the panel is loose when the extra laps ru
   - A round PART is never touched: it is not inside another part, or it has features inside it.
   - A round hole that is skipped (bigger than the limit, or an entry the script does not know) is
     printed. Tell the user: it will still free a plug.
+  - A hole whose cut starts with the straight drop from the clearance height (the rapid to it sits
+    just before the cut) and then helixes down is handled too (75bam-148extRB, a 1.5 in hole:
+    centre plunge at 50 ipm, 3 rings, two levels). Its check allows a rapid straight UP out of the
+    hole between the levels; a sideways or downward rapid in the stock still fails.
   - **The wood path (two levels) has not been run on a real file yet.** Only foam has. The first
     time a wood file has such a hole, read the `round hole` lines, look at it in the preview, make
     sure verify's round-holes line says OK, and tell the user it is the first one.
@@ -481,6 +492,17 @@ pass. verify passed on both: labels, parts, straight plunges, T-slots and dust l
   and get no dust lap. Tell the user.
 - Delivered as `ID1-75in-DepthFix3.MMG` and `ID2-5in-DepthFix3.MMG` (`-Depthchange` would make the ID1
   name 24 characters).
+
+75bam-148extRB (2026-12-03, 3/4 in bamboo, set for 0.71 in real): the user asked for the skill and
+"make sure there's nothing aggressive, no fire hazards", and crossed out the 15 small parts nested
+in the big panel's opening (`dropcuts.py`; 90 cuts out). On the two panels: labels were 0.035-0.06 in
+deep (programmer error; DFR rewritten 0.21 in); panels in 2 passes + dust lap (the CAM ramped through
+in 3 levels); the 1.5 in hole from the centre out; 8 blind 11 mm holes (0.6 in deep, one helix)
+in 3 FireGuard steps; straight plunges at 200 ipm (`--plunge-feed 5080`: the outline pass 2 would
+otherwise plunge at the op's 400 ipm). Audit after: no entry takes more than 9.1 mm of new wood,
+every plunge into fresh wood 200 ipm or slower (the CAM's own 3 mm drops after tabs stay 400 ipm).
+The cut area starts 0.24 in left of zero and 0.06 in below it (panels flush with the sheet edges,
+as programmed): not moved, the user was told. Named `75bam148RB-ClaudeV1.MMG` (23 characters).
 
 DD1 / DD2 (2026-11-23, Transit DD closet: `DD1-75in-Transit Closet.MMG`, `DD2-5in-TransitCloset.MMG`
 from Drive folder "Transit DD Closet Unit"): the first new sheets run through the whole V19 recipe.

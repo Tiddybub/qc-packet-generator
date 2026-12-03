@@ -116,12 +116,19 @@ def apply(lines, top, tool_mm=6.0, max_dia=DEFAULT_MAX_DIA, two_levels=True, plu
     for h in find(feats, tool_mm, max_dia, say):
         f = feats[h['id']]; mv = f['moves']; lap = mv[h['first']:h['first'] + h['n']]
         zt = f['zmin']
-        # layout this script knows: rapid to the start, straight drop to a height above the stock, then the cut
-        if not (len(mv) > 2 and mv[0][1] == 0 and mv[1][1] == 1 and not _side(mv[1]) and mv[1][7] >= top + 0.5
+        # layouts this script knows: rapid to the start, straight drop to a height above the stock, then the
+        # cut; or (75bam 148extRB, 2026-12-03) the rapid sits just before the cut and the cut itself starts
+        # with the straight drop from the clearance height (then a helix down and the edge lap)
+        if (len(mv) > 2 and mv[0][1] == 0 and mv[1][1] == 1 and not _side(mv[1]) and mv[1][7] >= top + 0.5
                 and h['first'] >= 2 and all(m[1] != 0 for m in mv[1:h['first']])):
+            k0 = 1
+        elif (len(mv) > 1 and mv[0][1] == 1 and not _side(mv[0]) and mv[0][4] >= top + 0.5 and mv[0][7] >= top + 0.5
+                and h['first'] >= 1 and all(m[1] != 0 for m in mv[:h['first']])):
+            k0 = 0
+        else:
             say(f'round hole {h["id"]}: entry not in the usual layout - left as is (it will free a plug); tell the user')
             continue
-        approach_line, approach_z = lines[mv[1][0]], mv[1][7]
+        approach_line, approach_z = lines[mv[k0][0]], mv[k0][7]
         lap_feed = eff[lap[0][0]]
         pf = plunge_feed or (WOOD_PLUNGE if two_levels else lap_feed)
         cx, cy, r = round(h['cx'], 3), round(h['cy'], 3), h['r']
@@ -183,8 +190,8 @@ def check(fa, fb, rep, top, tool_mm=6.0):
                 why = why or f'a move leaves the hole (line {m[0] + 1})'
             if min(m[4], m[7]) < A['zmin'] - 1e-6:
                 why = why or f'cuts deeper than before (line {m[0] + 1})'
-            if m[1] == 0 and min(m[4], m[7]) < top + 0.5:
-                why = why or f'rapid inside the stock (line {m[0] + 1})'
+            if m[1] == 0 and min(m[4], m[7]) < top + 0.5 and (_side(m) or m[7] < m[4]):
+                why = why or f'rapid inside the stock (line {m[0] + 1})'      # a rapid straight UP out of the hole is fine
         cutting = [m for m in B['moves'] if m[1] != 0 and min(m[4], m[7]) < top - 1e-6]
         if not cutting or _side(cutting[0]) or math.dist((cutting[0][5], cutting[0][6]), c) > 0.002:
             why = why or 'does not start by plunging at the centre'
